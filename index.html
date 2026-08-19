@@ -1,207 +1,300 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#080808" />
-  <meta name="description" content="GhostMode personal leveling dashboard" />
-  <title>GhostMode</title>
-  <style>
-    :root{
-      --bg:#070707;--panel:#111;--panel2:#171717;--line:#292929;
-      --text:#f7f7f7;--muted:#989898;--orange:#ff6a00;--orange2:#ff9b55;
-      --good:#b8ffcf;--bad:#ffb5aa;--r:18px
-    }
-    *{box-sizing:border-box}
-    body{
-      margin:0;min-height:100vh;color:var(--text);
-      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      background:radial-gradient(circle at top right,#271106 0,#070707 34rem);
-    }
-    button,input{font:inherit}
-    .shell{width:min(1100px,calc(100% - 28px));margin:auto;padding:24px 0 70px}
-    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
-    .brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
-      border:1px solid #643008;background:#160b04;color:var(--orange);font-weight:1000;font-size:20px}
-    h1{font-size:20px;letter-spacing:.08em;text-transform:uppercase;margin:0}.tag{color:var(--muted);font-size:12px}
-    .online{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
-    .online:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:7px;box-shadow:0 0 13px var(--orange)}
-    .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;padding:24px;border:1px solid #40200a;border-radius:25px;
-      background:linear-gradient(135deg,rgba(255,106,0,.12),rgba(15,15,15,.98) 45%);margin-bottom:18px}
-    .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:var(--orange);font-weight:850}
-    .hero h2{font-size:clamp(32px,7vw,58px);line-height:.95;letter-spacing:-.05em;margin:9px 0 12px}
-    .hero p{margin:0;color:#c3c3c3;line-height:1.55;max-width:60ch}.date{margin-top:8px;color:#ddd;font-size:12px}
-    .levelbox{background:#090909cc;border:1px solid var(--line);border-radius:19px;padding:18px;display:flex;flex-direction:column;justify-content:center}
-    .level{font-size:58px;line-height:1;font-weight:1000;color:var(--orange)}.bar{height:9px;background:#252525;border-radius:99px;overflow:hidden;margin:12px 0 8px}
-    .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--orange),var(--orange2));transition:.2s}
-    .mini{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}
-    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}.card{grid-column:span 6;background:linear-gradient(#111,#0b0b0b);
-      border:1px solid var(--line);border-radius:var(--r);padding:19px}.full{grid-column:1/-1}.third{grid-column:span 4}
-    .card h3{margin:0 0 4px;font-size:17px}.sub{font-size:12px;color:var(--muted);line-height:1.45;margin:0 0 14px}
-    .quest{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-top:1px solid #202020}.quest:first-child{border-top:0}
-    .quest input{appearance:none;width:23px;height:23px;border:1px solid #555;border-radius:7px;flex:0 0 auto;margin-top:1px;background:#080808}
-    .quest input:checked{background:var(--orange);border-color:var(--orange)}.quest input:checked:after{content:"✓";display:grid;place-items:center;color:#090909;font-weight:1000}
-    .quest strong{display:block;font-size:14px}.quest span{display:block;color:var(--muted);font-size:12px;line-height:1.42;margin-top:4px}
-    .pill{display:inline-flex!important;width:auto!important;padding:4px 8px;border-radius:99px;background:#1a1009;color:#f2b17e!important;border:1px solid #4a2d18}
-    .buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btn{cursor:pointer;border:1px solid #444;background:#151515;color:white;padding:10px 12px;border-radius:10px}
-    .btn.primary{background:var(--orange);border-color:var(--orange);color:#090909;font-weight:900}
-    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#090909;border:1px solid #242424;border-radius:13px;padding:12px}
-    .stat b{display:block;color:var(--orange);font-size:24px}.stat span{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
-    .box{background:#120d08;border:1px solid #402910;border-radius:13px;padding:12px;margin-top:9px}.box strong{color:#ffbd83}.box small{display:block;color:var(--muted);line-height:1.4;margin-top:4px}
-    .privacy{margin-top:12px;padding:11px;border-radius:12px;background:#0a120c;border:1px solid #27352a;color:#bdd8c3;font-size:11px;line-height:1.45}
-    .schedule{display:grid;gap:9px}.row{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}.row label{color:var(--muted);font-size:12px}
-    .field{width:100%;padding:10px 11px;border-radius:10px;border:1px solid #303030;background:#090909;color:white;outline:none}.field:focus{border-color:#79390f}
-    .queue{display:grid;gap:8px;margin-top:11px}.item{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#090909;border:1px solid #242424;border-radius:11px;padding:10px 12px}
-    .item strong{display:block;font-size:13px}.item small{color:var(--muted)}.x{border:0;background:transparent;color:#888;font-size:18px;cursor:pointer}.empty{color:#666;font-size:12px;padding:8px 0}
-    .footer{text-align:center;color:#5f5f5f;font-size:10px;margin-top:27px}
-    @media(max-width:780px){.hero{grid-template-columns:1fr}.card,.third{grid-column:1/-1}.row{grid-template-columns:1fr;gap:5px}.shell{padding-top:16px}.hero{padding:20px}}
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="GhostMode verification-based personal progression system">
+  <title>GhostMode · Personal Progression</title>
+  <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-<main class="shell">
-  <header class="top">
-    <div class="brand"><div class="logo">G</div><div><h1>GhostMode</h1><div class="tag">Level the man. Not the feed.</div></div></div>
-    <div class="online">System online</div>
-  </header>
+  <a class="skip-link" href="#dashboard">Skip to dashboard</a>
 
-  <section class="hero">
-    <div>
-      <div class="eyebrow">Personal Leveling System</div>
-      <h2>Do the work.<br>Stack the proof.</h2>
-      <p>Daily quests, physical progression, creative output, recovery, stream planning, and future posts. Progress stays in this browser.</p>
-      <div class="date" id="date"></div>
-    </div>
-    <div class="levelbox">
-      <div class="eyebrow">Current Level</div>
-      <div class="level" id="level">1</div>
-      <div class="bar"><div id="xpbar"></div></div>
-      <div class="mini"><span id="xp">0 / 100 XP</span><span id="streak">0 day streak</span></div>
-    </div>
-  </section>
+  <main class="shell" id="dashboard">
+    <header class="topbar">
+      <a class="brand" href="#dashboard" aria-label="GhostMode dashboard">
+        <span class="logo" aria-hidden="true">G</span>
+        <span>
+          <span class="brand-name">GhostMode</span>
+          <span class="tagline">Level the man. Not the feed.</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="#quests">Quests</a>
+        <a href="#integrations">Integrations</a>
+      </nav>
+      <div class="system-state"><span class="signal-dot" aria-hidden="true"></span>System online</div>
+    </header>
 
-  <section class="grid">
-    <article class="card">
-      <h3>Daily Quest</h3><p class="sub">Complete what matters. XP is awarded once per task per day.</p>
-      <div id="quests"></div>
-      <div class="buttons"><button class="btn primary" id="all">Complete all</button><button class="btn" id="reset">Reset today</button></div>
-    </article>
-
-    <article class="card">
-      <h3>Stats</h3><p class="sub">The numbers move when the work moves.</p>
-      <div class="stats">
-        <div class="stat"><b id="vitality">1</b><span>Vitality</span></div>
-        <div class="stat"><b id="endurance">1</b><span>Endurance</span></div>
-        <div class="stat"><b id="focus">1</b><span>Focus</span></div>
-        <div class="stat"><b id="discipline">1</b><span>Discipline</span></div>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Personal progression system</p>
+        <h1 id="hero-title">Do the work.<br><span>Stack the proof.</span></h1>
+        <p class="lede">Daily discipline stays simple. Higher-value quests earn progress through verification from trusted sources.</p>
+        <p class="current-date" id="date"></p>
       </div>
-      <div class="box"><strong>Daily Clear Reward</strong><small>Full quest cleared: unlock guilt-free personal reward time.</small></div>
-      <div class="box"><strong>7-Day Reward</strong><small>Bigger personal reward. Smoke, GR, or game time can be used as your reward labels.</small></div>
-      <div class="box"><strong>GR · Worth 1 Level</strong><small>Lil momma. Spend time. Vitality full recharge.</small></div>
-    </article>
 
-    <article class="card third">
-      <h3>Physical Quest</h3><p class="sub">Runs stay short. Hikes build gradually.</p><div id="physical"></div>
-      <div class="privacy"><strong>Safety:</strong> pain changes the plan. Distance is progression, not a dare.</div>
-    </article>
-
-    <article class="card third">
-      <h3>Weekly Trail Finder</h3><p class="sub">Uses current location only when tapped. GhostMode does not store it or write it to GitHub.</p>
-      <div id="trailText" class="sub">Ready for an approximate 25-mile trail search.</div>
-      <div class="buttons"><button class="btn primary" id="trail">Find trails near me</button></div>
-    </article>
-
-    <article class="card third">
-      <h3>Recovery</h3><p class="sub">Rest counts because apparently bodies have maintenance windows.</p>
-      <div class="stats"><div class="stat"><b id="rests">0</b><span>Rest days</span></div><div class="stat"><b id="clears">0</b><span>Quest clears</span></div></div>
-      <div class="buttons"><button class="btn" id="rest">Log recovery day</button></div>
-    </article>
-
-    <article class="card full">
-      <h3>Stream + Post Schedule</h3><p class="sub">Editable. Saved only on this device.</p>
-      <div class="schedule">
-        <div class="row"><label>Live / ranked</label><input class="field" id="live" value="Flexible on off-days — ranked + capture"></div>
-        <div class="row"><label>YouTube</label><input class="field" id="youtube" value="1 full game per week"></div>
-        <div class="row"><label>Clips</label><input class="field" id="clips" value="Cut 1v4 clears / best plays after sessions"></div>
-        <div class="row"><label>Field Notes</label><input class="field" id="fieldnotes" value="Tuesday + Friday mornings"></div>
+      <div class="level-panel">
+        <div class="level-heading">
+          <div>
+            <span class="micro-label">Current level</span>
+            <strong class="level-number" id="level">1</strong>
+          </div>
+          <div class="rank-emblem" aria-label="Current rank">
+            <span>Rank</span>
+            <strong id="rank">E</strong>
+          </div>
+        </div>
+        <div class="progress-track level-progress" aria-label="Level progress">
+          <div id="xpbar"></div>
+        </div>
+        <div class="meta-row">
+          <span id="xp">0 / 100 XP</span>
+          <span id="streak">0 day streak</span>
+        </div>
+        <div class="rank-path" aria-label="Rank progression">
+          <span data-rank="E">E</span><i></i><span data-rank="D">D</span><i></i><span data-rank="C">C</span><i></i><span data-rank="B">B</span><i></i><span data-rank="A">A</span><i></i><span data-rank="S">S</span>
+        </div>
       </div>
-      <div class="buttons"><button class="btn primary" id="saveSchedule">Save schedule</button></div>
-    </article>
+    </section>
 
-    <article class="card full">
-      <h3>Future Post Queue</h3><p class="sub">Capture the idea now. Judge it later.</p>
-      <div class="row"><input class="field" id="postTitle" placeholder="Post / video idea"><input class="field" id="postWhen" placeholder="Target date or note"></div>
-      <div class="buttons"><button class="btn primary" id="addPost">Add to queue</button></div>
-      <div class="queue" id="queue"></div>
-    </article>
-  </section>
-  <div class="footer">GhostMode • browser-local progress • no home address stored in this repository</div>
-</main>
+    <section class="dashboard-grid" id="quests">
+      <article class="card verification-card full" id="weekly-hike" aria-labelledby="hike-title">
+        <div class="verification-topline">
+          <div>
+            <p class="eyebrow">Weekly verified quest</p>
+            <h2 id="hike-title">Hike Quest</h2>
+          </div>
+          <span class="status-chip pending" id="verificationStatus">Pending</span>
+        </div>
 
-<script>
-(() => {
-  const KEY='ghostmode-v1', today=new Date().toLocaleDateString('en-CA'), dow=new Date().getDay();
-  const base={xp:0,streak:0,lastClear:null,stats:{vitality:1,endurance:1,focus:1,discipline:1},days:{},hikes:0,runs:0,rests:0,clears:0,schedule:{},posts:[]};
-  let d; try{d=Object.assign({},base,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{d=structuredClone(base)}
-  d.stats=Object.assign({},base.stats,d.stats||{}); d.days=d.days||{}; d.schedule=d.schedule||{}; d.posts=d.posts||[]; if(!d.days[today])d.days[today]={};
-  const $=x=>document.getElementById(x), save=()=>localStorage.setItem(KEY,JSON.stringify(d));
-  $('date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date());
-  const runDay=dow===2||dow===6, hikeMiles=Math.min(6,1.5+(d.hikes||0)*.25).toFixed(2).replace(/\.00$/,''), runMiles=[.5,.75,1,1.25,1.5][Math.min(4,Math.floor((d.runs||0)/2))];
-  const physicalText=runDay?`Run ${runMiles} mi at an easy, controlled pace.`:`Hike / brisk walk ${hikeMiles} mi. Add distance only when the previous outing felt clean.`;
-  $('physical').innerHTML=`<div class="box"><strong>${runDay?'Run Day':'Hike / Walk Day'}</strong><small>${physicalText}</small></div><div class="box"><strong>Weekly cap</strong><small>Runs: maximum two days. Use hikes, walking, or recovery on the others.</small></div>`;
-  const qs=[
-    {id:'physical',title:runDay?'Physical: short run':'Physical: hike / walk',desc:physicalText,xp:30,stat:'endurance'},
-    {id:'recovery',title:'Recovery: 20 quiet minutes',desc:'Water, food, stretch, shower, prayer, or actual rest. No engagement chasing.',xp:20,stat:'vitality'},
-    {id:'creative',title:'Create one thing',desc:'Photo selection, paragraph, edit practice, clip cut, or another small finished artifact.',xp:30,stat:'focus'},
-    {id:'maintenance',title:'System maintenance',desc:'One practical task: gear, files, room, vehicle, fleet, family errand, or admin.',xp:20,stat:'discipline'}
-  ];
-  function checkClear(){
-    if(qs.every(q=>d.days[today][q.id])&&d.lastClear!==today){
-      const y=new Date();y.setDate(y.getDate()-1);const yk=y.toLocaleDateString('en-CA');
-      d.streak=d.lastClear===yk?(d.streak||0)+1:1;d.lastClear=today;d.clears=(d.clears||0)+1;
-    }
-  }
-  function toggle(q,on){
-    const was=!!d.days[today][q.id];if(was===on)return;d.days[today][q.id]=on;
-    if(on){d.xp+=q.xp;d.stats[q.stat]+=1;if(q.id==='physical'){runDay?d.runs++:d.hikes++}}
-    else{d.xp=Math.max(0,d.xp-q.xp);d.stats[q.stat]=Math.max(1,d.stats[q.stat]-1)}
-    checkClear();save();render();
-  }
-  function renderQuests(){
-    $('quests').innerHTML='';
-    qs.forEach(q=>{
-      const el=document.createElement('label');el.className='quest';
-      el.innerHTML=`<input type="checkbox" ${d.days[today][q.id]?'checked':''}><div><strong>${q.title}</strong><span>${q.desc}</span><span class="pill">+${q.xp} XP • ${q.stat}</span></div>`;
-      el.querySelector('input').onchange=e=>toggle(q,e.target.checked);$('quests').appendChild(el);
-    });
-  }
-  function renderStats(){
-    const lv=Math.floor(d.xp/100)+1, rem=d.xp%100;$('level').textContent=lv;$('xpbar').style.width=rem+'%';$('xp').textContent=`${rem} / 100 XP`;
-    $('streak').textContent=`${d.streak||0} day streak`;['vitality','endurance','focus','discipline'].forEach(k=>$(k).textContent=d.stats[k]||1);
-    $('rests').textContent=d.rests||0;$('clears').textContent=d.clears||0;
-  }
-  const esc=s=>String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
-  function renderQueue(){
-    const q=$('queue');q.innerHTML='';if(!d.posts.length){q.innerHTML='<div class="empty">Queue empty. The internet will cope.</div>';return}
-    d.posts.forEach((p,i)=>{const el=document.createElement('div');el.className='item';el.innerHTML=`<div><strong>${esc(p.title)}</strong><small>${esc(p.when||'No target set')}</small></div><button class="x">×</button>`;
-      el.querySelector('button').onclick=()=>{d.posts.splice(i,1);save();renderQueue()};q.appendChild(el)})
-  }
-  function render(){renderQuests();renderStats();renderQueue()}
-  $('all').onclick=()=>{qs.forEach(q=>{if(!d.days[today][q.id]){d.days[today][q.id]=true;d.xp+=q.xp;d.stats[q.stat]++;if(q.id==='physical'){runDay?d.runs++:d.hikes++}}});checkClear();save();render()};
-  $('reset').onclick=()=>{qs.forEach(q=>{if(d.days[today][q.id]){d.xp=Math.max(0,d.xp-q.xp);d.stats[q.stat]=Math.max(1,d.stats[q.stat]-1)}});d.days[today]={};save();render()};
-  $('rest').onclick=()=>{d.rests=(d.rests||0)+1;save();renderStats();$('rest').textContent='Recovery logged';setTimeout(()=>$('rest').textContent='Log recovery day',1200)};
-  ['live','youtube','clips','fieldnotes'].forEach(id=>{if(d.schedule[id])$(id).value=d.schedule[id]});
-  $('saveSchedule').onclick=()=>{['live','youtube','clips','fieldnotes'].forEach(id=>d.schedule[id]=$(id).value.trim());save();$('saveSchedule').textContent='Saved';setTimeout(()=>$('saveSchedule').textContent='Save schedule',1100)};
-  $('addPost').onclick=()=>{const title=$('postTitle').value.trim();if(!title)return;d.posts.push({title,when:$('postWhen').value.trim()});$('postTitle').value='';$('postWhen').value='';save();renderQueue()};
-  $('trail').onclick=()=>{
-    const out=$('trailText');if(!navigator.geolocation){out.textContent='Location is unavailable in this browser.';return}
-    out.textContent='Getting current location…';
-    navigator.geolocation.getCurrentPosition(p=>{
-      const {latitude,longitude}=p.coords;out.textContent='Location acquired for this search only. Opening nearby trails…';
-      window.open(`https://www.google.com/maps/search/hiking+trails/@${latitude},${longitude},10z`,'_blank','noopener,noreferrer');
-    },()=>out.textContent='Location permission was denied or unavailable. Nothing was stored.',{enableHighAccuracy:false,timeout:8000,maximumAge:300000});
-  };
-  render();
-})();
-</script>
+        <div class="simulated-banner" id="simulatedBanner" hidden>
+          <span>Development simulator</span>
+          Sample verification only. No live Traccar account or route was used.
+        </div>
+
+        <div class="quest-brief">
+          <div class="target-block">
+            <span class="micro-label">Target</span>
+            <strong><span id="hikeTarget">3.0</span> mi</strong>
+          </div>
+          <div class="target-block">
+            <span class="micro-label">Minimum</span>
+            <strong><span id="hikeMinimum">45</span> min</strong>
+          </div>
+          <div class="source-block">
+            <span class="source-icon" aria-hidden="true">M3</span>
+            <span><small>Verification source</small><strong>Mark3 / Traccar</strong></span>
+          </div>
+        </div>
+
+        <div class="activity-notice" id="activityNotice" hidden>
+          <span class="pulse-mark" aria-hidden="true"></span>
+          <div><strong>Activity detected</strong><small>Review the evidence, then verify the quest to finalize XP.</small></div>
+        </div>
+
+        <div class="verification-layout">
+          <div class="evidence-list" aria-label="Verification evidence">
+            <div class="evidence-row">
+              <span>Distance</span>
+              <strong id="distanceEvidence">Awaiting Mark3</strong>
+              <span class="evidence-mark neutral" id="distanceMark" aria-hidden="true">·</span>
+            </div>
+            <div class="evidence-row">
+              <span>Duration</span>
+              <strong id="durationEvidence">Awaiting Mark3</strong>
+              <span class="evidence-mark neutral" id="durationMark" aria-hidden="true">·</span>
+            </div>
+            <div class="evidence-row">
+              <span>GPS route</span>
+              <strong id="routeEvidence">Not checked</strong>
+              <span class="evidence-mark neutral" id="routeMark" aria-hidden="true">·</span>
+            </div>
+            <div class="evidence-row">
+              <span>Movement</span>
+              <strong id="movementEvidence">Not checked</strong>
+              <span class="evidence-mark neutral" id="movementMark" aria-hidden="true">·</span>
+            </div>
+            <div class="sample-note" id="sampleEvidence">GPS samples appear here as a count only. Full routes stay in Traccar.</div>
+          </div>
+
+          <div class="confidence-panel">
+            <div class="confidence-heading">
+              <span class="micro-label">Verification confidence</span>
+              <strong id="confidenceValue">—</strong>
+            </div>
+            <div class="progress-track confidence-track" id="confidenceTrack" role="progressbar" aria-label="Verification confidence" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="confidenceBar"></div>
+            </div>
+            <p class="confidence-copy" id="confidenceCopy">Internal validation score, not scientific certainty.</p>
+            <div class="verified-seal" id="verifiedSeal" hidden>
+              <span class="seal-check" aria-hidden="true">✓</span>
+              <span><strong id="verifiedSealTitle">Mark3 verified</strong><small id="verifiedSealTime"></small></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="reward-strip">
+          <span><strong>+175</strong> XP</span>
+          <span><strong>+2</strong> Endurance</span>
+          <span><strong>+1</strong> Exploration</span>
+          <span class="award-state" id="awardState">Award locked pending verification</span>
+        </div>
+
+        <div class="button-row verification-actions">
+          <button class="button primary" id="verifyQuest" type="button">Verify quest</button>
+          <button class="button subtle" id="manualVerify" type="button" hidden>Use manual fallback</button>
+        </div>
+        <p class="action-message" id="verificationMessage" role="status" aria-live="polite">Mark3 is checked only when you ask GhostMode to verify.</p>
+      </article>
+
+      <article class="card half">
+        <div class="section-heading">
+          <div><p class="section-kicker">Today</p><h2>Daily Quests</h2></div>
+          <span class="manual-label">Manual</span>
+        </div>
+        <p class="section-copy">Small daily actions stay self-checked. XP is awarded once per task per day.</p>
+        <div id="dailyQuests"></div>
+        <div class="button-row">
+          <button class="button primary" id="completeAll" type="button">Complete daily quests</button>
+          <button class="button subtle" id="resetToday" type="button">Reset today</button>
+        </div>
+        <p class="action-message" id="dailyMessage" role="status" aria-live="polite"></p>
+      </article>
+
+      <article class="card half">
+        <div class="section-heading">
+          <div><p class="section-kicker">Character</p><h2>Stats</h2></div>
+          <span class="rank-mini">Rank <b id="statsRank">E</b></span>
+        </div>
+        <p class="section-copy">Category growth and core attributes are both preserved.</p>
+        <div class="category-stats">
+          <div class="category-stat"><span>Body</span><strong id="body">1</strong></div>
+          <div class="category-stat"><span>Mind</span><strong id="mind">1</strong></div>
+          <div class="category-stat"><span>Creative</span><strong id="creative">1</strong></div>
+          <div class="category-stat"><span>Technical</span><strong id="technical">1</strong></div>
+        </div>
+        <div class="attribute-list" aria-label="Core attributes">
+          <div><span>Vitality</span><strong id="vitality">1</strong></div>
+          <div><span>Endurance</span><strong id="endurance">1</strong></div>
+          <div><span>Focus</span><strong id="focus">1</strong></div>
+          <div><span>Discipline</span><strong id="discipline">1</strong></div>
+          <div><span>Exploration</span><strong id="exploration">1</strong></div>
+        </div>
+        <div class="reward-box"><strong>Daily clear</strong><span>Unlock guilt-free personal reward time.</span></div>
+        <div class="reward-box"><strong>7-day reward</strong><span>A bigger personal reward earned through consistency.</span></div>
+        <div class="reward-box"><strong>GR · Worth 1 level</strong><span>Lil momma. Spend time. Vitality full recharge.</span></div>
+      </article>
+
+      <article class="card third">
+        <p class="section-kicker">Training</p>
+        <h2>Physical Quest</h2>
+        <p class="section-copy">Runs stay short. Hikes build gradually.</p>
+        <div id="physicalQuest"></div>
+        <div class="privacy-note"><strong>Safety first.</strong> Pain changes the plan. Distance is progression, not a dare.</div>
+      </article>
+
+      <article class="card third" id="trail-finder">
+        <p class="section-kicker">Private local radius</p>
+        <h2>Weekly Trail Finder</h2>
+        <p class="section-copy">Mark3 remains the verification source. Trail browsing is separate and never becomes quest proof; private eligibility can be checked against <strong>HOME</strong> server-side.</p>
+        <div class="trail-status" id="trailText">
+          <span class="source-icon small" aria-hidden="true">M3</span>
+          <span>Ready to check for a hike candidate near HOME.</span>
+        </div>
+        <div class="button-row">
+          <button class="button primary" id="detectActivity" type="button">Check Mark3 activity</button>
+          <a class="button subtle" href="https://www.google.com/maps/search/hiking+trails+near+me" target="_blank" rel="noopener noreferrer">Browse nearby trails</a>
+        </div>
+        <p class="privacy-footnote">Use nearby results to select a local hike within roughly 25 miles of HOME. No coordinates are embedded by GhostMode; detailed routes stay in Traccar.</p>
+      </article>
+
+      <article class="card third">
+        <p class="section-kicker">Maintenance</p>
+        <h2>Recovery</h2>
+        <p class="section-copy">Rest counts. Bodies have maintenance windows.</p>
+        <div class="compact-stats">
+          <div><strong id="rests">0</strong><span>Rest days</span></div>
+          <div><strong id="clears">0</strong><span>Quest clears</span></div>
+        </div>
+        <div class="button-row"><button class="button subtle" id="logRest" type="button">Log recovery day</button></div>
+      </article>
+
+      <article class="card full">
+        <p class="section-kicker">Output cadence</p>
+        <h2>Stream + Post Schedule</h2>
+        <p class="section-copy">Editable planning details remain on this device.</p>
+        <div class="schedule-grid">
+          <label><span>Live / ranked</span><input class="field" id="live" value="Flexible on off-days — ranked + capture"></label>
+          <label><span>YouTube</span><input class="field" id="youtube" value="1 full game per week"></label>
+          <label><span>Clips</span><input class="field" id="clips" value="Cut 1v4 clears / best plays after sessions"></label>
+          <label><span>Field Notes</span><input class="field" id="fieldnotes" value="Tuesday + Friday mornings"></label>
+        </div>
+        <div class="button-row"><button class="button primary" id="saveSchedule" type="button">Save schedule</button></div>
+      </article>
+
+      <article class="card full">
+        <p class="section-kicker">Creative backlog</p>
+        <h2>Future Post Queue</h2>
+        <p class="section-copy">Capture the idea now. Judge it later.</p>
+        <div class="post-entry">
+          <label><span>Post or video idea</span><input class="field" id="postTitle" placeholder="Field note, clip, photo set…"></label>
+          <label><span>Target date or note</span><input class="field" id="postWhen" placeholder="Friday morning"></label>
+        </div>
+        <div class="button-row"><button class="button primary" id="addPost" type="button">Add to queue</button></div>
+        <div class="post-queue" id="postQueue"></div>
+      </article>
+
+      <article class="card full integrations-card" id="integrations">
+        <div class="section-heading">
+          <div><p class="section-kicker">Settings</p><h2>Integrations</h2></div>
+          <span class="privacy-badge">Private by design</span>
+        </div>
+        <p class="section-copy">Connections use secure server-side boundaries. Credentials, passwords, precise routes, and HOME details never belong in this page or browser storage.</p>
+
+        <div class="integration-list">
+          <div class="integration-row">
+            <div class="integration-identity">
+              <span class="integration-icon traccar" aria-hidden="true">M3</span>
+              <span><strong>Mark3 / Traccar</strong><small>Authoritative outdoor verification</small></span>
+            </div>
+            <div class="integration-action">
+              <span class="connection-state" id="traccarState">Checking…</span>
+              <button class="button compact" id="traccarAction" type="button">Check status</button>
+            </div>
+          </div>
+
+          <div class="integration-row">
+            <div class="integration-identity">
+              <span class="integration-icon instagram" aria-hidden="true">IG</span>
+              <span><strong>Instagram</strong><small>OAuth publishing verification architecture</small></span>
+            </div>
+            <div class="integration-action">
+              <span class="connection-state" id="instagramState">Checking…</span>
+              <button class="button compact" id="instagramConnect" type="button" disabled>Connect</button>
+            </div>
+          </div>
+          <p class="integration-note" id="instagramNote">GhostMode never asks for an Instagram password. Publishing remains unavailable until Meta OAuth is configured securely.</p>
+
+          <div class="integration-row future">
+            <div class="integration-identity">
+              <span class="integration-icon health" aria-hidden="true">+</span>
+              <span><strong>Health</strong><small>Future verification source</small></span>
+            </div>
+            <span class="connection-state">Future</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      <span>GhostMode</span>
+      <span>Browser-local non-sensitive progress</span>
+      <span>Routes remain in Traccar</span>
+    </footer>
+  </main>
+
+  <script type="module" src="assets/app.js"></script>
 </body>
 </html>
