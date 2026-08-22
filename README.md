@@ -20,7 +20,7 @@ Node.js 20 or newer is required. There are no third-party runtime dependencies.
 npm run dev
 ```
 
-Open `http://localhost:4173`. Development defaults to the mock verification adapter and labels every simulated result. The simulator produces a synthetic Mark3 hike so the complete verification and idempotent XP flow can be tested without live credentials.
+Open `http://localhost:4173`. Development defaults to the mock verification adapter only when no live Traccar configuration has been started, and it labels every simulated result. The simulator produces a synthetic Mark3 hike so the complete verification and idempotent XP flow can be tested without live credentials. An incomplete live configuration fails closed instead of falling back to simulated verification.
 
 Run checks with:
 
@@ -38,6 +38,12 @@ node --env-file=.env server/index.js
 ```
 
 Set `VERIFICATION_ADAPTER` to `traccar`. Authentication is selected with `TRACCAR_AUTH_MODE`; supported server-side modes are bearer token and HTTP Basic. All credentials stay in the server process. `HOME_GEOFENCE_ID` is an opaque private identifier; the interface displays only `HOME`.
+
+### MARK14_TRACCAR_DEVICE_ID_PENDING
+
+The numeric Traccar server device ID for Mark3 is intentionally pending. Keep `TRACCAR_DEVICE_ID` blank until the authenticated device lookup on Mark14 supplies the exact positive numeric server ID. A device name, client identifier, receiver port, or guessed value is not a valid substitute.
+
+While this value is pending, the live adapter reports `TRACCAR_NOT_CONFIGURED` and performs no Traccar request. The development simulator remains available only as the clearly labeled `mock` adapter; it is never selected as a silent fallback for a partially configured live integration.
 
 For production, use:
 

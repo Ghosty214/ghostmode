@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import test from 'node:test';
 
 import { calculateConfidence, statusFromConfidence } from '../verification/confidence.js';
 import { getActivityVerification, GhostModeApiError } from '../assets/api.js';
 import { normalizeState, saveState } from '../assets/storage.js';
 import { loadConfig } from '../server/config.js';
+import { createGhostModeServer } from '../server/index.js';
+import {
+  createTraccarClient,
+  TraccarConfigurationError,
+} from '../server/traccarClient.js';
 import { verifyInstagram } from '../verification/instagramVerifier.js';
 import { verifyManual } from '../verification/manualVerifier.js';
 import { WEEKLY_HIKE_QUEST } from '../verification/quests.js';
@@ -367,4 +373,83 @@ test('production configuration fails closed around simulators, public binds, and
   });
   assert.equal(protectedConfig.host, '0.0.0.0');
   assert.equal(protectedConfig.privateGatewayConfirmed, true);
+});
+
+test('pending Mark14 device ID keeps partial live Traccar configuration fail-closed', async () => {
+  const config = loadConfig({
+    TRACCAR_BASE_URL: 'https://tracking.invalid',
+  });
+
+  assert.equal(config.verificationAdapter, 'traccar');
+  assert.equal(config.traccar.deviceId, null);
+  assert.equal(config.traccar.configured, false);
+
+  let requestCount = 0;
+  const client = createTraccarClient(config.traccar, {
+    fetchImpl: async () => {
+      requestCount += 1;
+      throw new Error('fetch must not run without a numeric device ID');
+    },
+  });
+
+  await assert.rejects(
+    client.fetchPositions({
+      from: '2026-01-01T00:00:00.000Z',
+      to: '2026-01-01T01:00:00.000Z',
+    }),
+    (error) => error instanceof TraccarConfigurationError,
+  );
+  assert.equal(requestCount, 0);
+});
+
+test('pending Mark14 device ID returns 503 without making an upstream request', async (context) => {
+  let requestCount = 0;
+  const server = createGhostModeServer({
+    environment: {
+      VERIFICATION_ADAPTER: 'traccar',
+      TRACCAR_BASE_URL: 'https://tracking.invalid',
+    },
+    fetchImpl: async () => {
+      requestCount += 1;
+      throw new Error('fetch must not run without a numeric device ID');
+    },
+  });
+
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  context.after(() => new Promise((resolve, reject) => {
+    server.close((error) => (error ? reject(error) : resolve()));
+  }));
+
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const response = await fetch(
+    `http://127.0.0.1:${address.port}/api/verification/activity?questId=weekly-hike`,
+  );
+  const body = await response.json();
+
+  assert.equal(response.status, 503);
+  assert.equal(body.error.code, 'TRACCAR_NOT_CONFIGURED');
+  assert.equal(requestCount, 0);
+});
+
+test('Traccar device ID accepts only the numeric server ID', () => {
+  for (const invalidDeviceId of [
+    'Mark3',
+    'device-name',
+    'MARK14_TRACCAR_DEVICE_ID_PENDING',
+    '0',
+    '-1',
+    '1.5',
+  ]) {
+    assert.throws(
+      () => loadConfig({ TRACCAR_DEVICE_ID: invalidDeviceId }),
+      /positive numeric Traccar server device ID/i,
+    );
+  }
+
+  const config = loadConfig({ TRACCAR_DEVICE_ID: '12345' });
+  assert.equal(config.traccar.deviceId, '12345');
+  assert.equal(config.traccar.configured, false);
+  assert.equal(config.verificationAdapter, 'traccar');
 });

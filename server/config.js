@@ -7,6 +7,17 @@ function optionalString(value) {
   return normalized.length > 0 ? normalized : null;
 }
 
+function normalizeTraccarDeviceId(value) {
+  const normalized = optionalString(value);
+  if (normalized === null) return null;
+  if (!/^[1-9]\d*$/.test(normalized)) {
+    throw new Error(
+      "TRACCAR_DEVICE_ID must be a positive numeric Traccar server device ID",
+    );
+  }
+  return normalized;
+}
+
 function enabled(value) {
   return optionalString(value)?.toLowerCase() === "true";
 }
@@ -47,7 +58,12 @@ function normalizeAuthMode(value, hasToken, hasBasicCredentials) {
   return "bearer";
 }
 
-function normalizeAdapter(value, isProduction, traccarConfigured) {
+function normalizeAdapter(
+  value,
+  isProduction,
+  traccarConfigured,
+  traccarConfigurationStarted,
+) {
   const requested = optionalString(value)?.toLowerCase();
 
   if (requested && !["traccar", "mock"].includes(requested)) {
@@ -59,7 +75,9 @@ function normalizeAdapter(value, isProduction, traccarConfigured) {
   }
 
   if (requested) return requested;
-  if (traccarConfigured || isProduction) return "traccar";
+  if (traccarConfigured || traccarConfigurationStarted || isProduction) {
+    return "traccar";
+  }
   return "mock";
 }
 
@@ -120,14 +138,25 @@ export function loadConfig(environment = process.env) {
   const baseUrl = validateBaseUrl(optionalString(environment.TRACCAR_BASE_URL), {
     allowInsecureHttp,
   });
-  const deviceId = optionalString(environment.TRACCAR_DEVICE_ID);
+  // TODO(MARK14_TRACCAR_DEVICE_ID_PENDING): configure Mark3's numeric Traccar
+  // server ID only after the one-time Mark14 SSH authorization is completed.
+  const deviceId = normalizeTraccarDeviceId(environment.TRACCAR_DEVICE_ID);
   const credentialsConfigured =
     authMode === "basic" ? Boolean(username && password) : Boolean(apiToken);
   const traccarConfigured = Boolean(baseUrl && deviceId && credentialsConfigured);
+  const traccarConfigurationStarted = Boolean(
+    baseUrl
+      || deviceId
+      || apiToken
+      || username
+      || password
+      || optionalString(environment.TRACCAR_AUTH_MODE),
+  );
   const verificationAdapter = normalizeAdapter(
     environment.VERIFICATION_ADAPTER,
     isProduction,
     traccarConfigured,
+    traccarConfigurationStarted,
   );
   const routeConfig = Object.freeze(
     Object.fromEntries(
