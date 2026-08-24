@@ -138,8 +138,8 @@ export function loadConfig(environment = process.env) {
   const baseUrl = validateBaseUrl(optionalString(environment.TRACCAR_BASE_URL), {
     allowInsecureHttp,
   });
-  // TODO(MARK14_TRACCAR_DEVICE_ID_PENDING): configure Mark3's numeric Traccar
-  // server ID only after the one-time Mark14 SSH authorization is completed.
+  // Keep the optional integration fail-closed while its server-only numeric
+  // device ID is unset. Never substitute a device name or receiver identifier.
   const deviceId = normalizeTraccarDeviceId(environment.TRACCAR_DEVICE_ID);
   const credentialsConfigured =
     authMode === "basic" ? Boolean(username && password) : Boolean(apiToken);

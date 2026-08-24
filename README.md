@@ -1,14 +1,16 @@
 # GhostMode
 
-GhostMode is a local-first personal progression dashboard with proof-based quest verification. The existing leveling, daily quests, physical progression, recovery, rewards, schedules, and post queue remain browser-local; outdoor verification is routed through a private server boundary so Traccar credentials never reach frontend JavaScript.
+GhostMode is a local-first personal progression dashboard with proof-based quest verification. The existing leveling, daily quests, physical progression, recovery, rewards, schedules, and post queue remain browser-local. Optional outdoor verification is isolated behind a private server boundary so Traccar credentials never reach frontend JavaScript.
 
 ## Architecture
+
+Optional Traccar path, disabled by default:
 
 ```text
 Mark3 -> Traccar -> private GhostMode verification API -> summary-only UI state
 ```
 
-The browser calls `GET /api/verification/activity?questId=weekly-hike`. The API retrieves the applicable Traccar positions, evaluates them in memory, and returns only summary evidence such as distance, duration, sample count, route validity, movement validity, confidence, and verification status. It does not return or persist the route points.
+When that path is explicitly enabled, the browser calls `GET /api/verification/activity?questId=weekly-hike`. The API retrieves the applicable Traccar positions, evaluates them in memory, and returns only summary evidence such as distance, duration, sample count, route validity, movement validity, confidence, and verification status. It does not return or persist the route points.
 
 Instagram support is an adapter contract for a future OAuth and publishing flow. It never asks for an Instagram password and does not simulate a successful publication or media ID.
 
@@ -29,9 +31,11 @@ npm test
 npm run build
 ```
 
-## Connect a private Traccar server
+## Traccar is intentionally disabled
 
-Copy `.env.example` to an ignored `.env`, provide values privately, then run:
+GhostMode ships without a Traccar server URL, device ID, or credentials. Leave all `TRACCAR_*` values blank to keep it off. In this state GhostMode performs no Traccar requests: development uses only the clearly labeled simulator, and production reports the integration as not configured and fails closed without awarding verified XP.
+
+The server-side adapter remains available for a future private opt-in. To enable it later, copy `.env.example` to an ignored `.env`, provide values privately, then run:
 
 ```sh
 node --env-file=.env server/index.js
@@ -39,11 +43,7 @@ node --env-file=.env server/index.js
 
 Set `VERIFICATION_ADAPTER` to `traccar`. Authentication is selected with `TRACCAR_AUTH_MODE`; supported server-side modes are bearer token and HTTP Basic. All credentials stay in the server process. `HOME_GEOFENCE_ID` is an opaque private identifier; the interface displays only `HOME`.
 
-### MARK14_TRACCAR_DEVICE_ID_PENDING
-
-The numeric Traccar server device ID for Mark3 is intentionally pending. Keep `TRACCAR_DEVICE_ID` blank until the authenticated device lookup on Mark14 supplies the exact positive numeric server ID. A device name, client identifier, receiver port, or guessed value is not a valid substitute.
-
-While this value is pending, the live adapter reports `TRACCAR_NOT_CONFIGURED` and performs no Traccar request. The development simulator remains available only as the clearly labeled `mock` adapter; it is never selected as a silent fallback for a partially configured live integration.
+`TRACCAR_DEVICE_ID` accepts only a positive numeric Traccar server device ID. A device name, client identifier, receiver port, or guessed value is not a valid substitute. Any incomplete live configuration reports `TRACCAR_NOT_CONFIGURED` and makes no upstream request; it never silently falls back to simulated verification.
 
 For production, use:
 

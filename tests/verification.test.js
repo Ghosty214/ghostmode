@@ -375,7 +375,7 @@ test('production configuration fails closed around simulators, public binds, and
   assert.equal(protectedConfig.privateGatewayConfirmed, true);
 });
 
-test('pending Mark14 device ID keeps partial live Traccar configuration fail-closed', async () => {
+test('an optional Traccar device ID stays fail-closed when unset', async () => {
   const config = loadConfig({
     TRACCAR_BASE_URL: 'https://tracking.invalid',
   });
@@ -402,12 +402,11 @@ test('pending Mark14 device ID keeps partial live Traccar configuration fail-clo
   assert.equal(requestCount, 0);
 });
 
-test('pending Mark14 device ID returns 503 without making an upstream request', async (context) => {
+test('production with Traccar disabled returns 503 without an upstream request', async (context) => {
   let requestCount = 0;
   const server = createGhostModeServer({
     environment: {
-      VERIFICATION_ADAPTER: 'traccar',
-      TRACCAR_BASE_URL: 'https://tracking.invalid',
+      NODE_ENV: 'production',
     },
     fetchImpl: async () => {
       requestCount += 1;
@@ -437,7 +436,7 @@ test('Traccar device ID accepts only the numeric server ID', () => {
   for (const invalidDeviceId of [
     'Mark3',
     'device-name',
-    'MARK14_TRACCAR_DEVICE_ID_PENDING',
+    '123abc',
     '0',
     '-1',
     '1.5',

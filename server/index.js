@@ -433,8 +433,11 @@ if (isMainModule()) {
   if (config) {
     const server = createGhostModeServer();
     server.listen(config.port, config.host, () => {
-      const adapterLabel =
-        config.verificationAdapter === "mock" ? "development simulator" : "Traccar";
+      const adapterLabel = config.verificationAdapter === "mock"
+        ? "development simulator"
+        : config.traccar.configured
+          ? "Traccar"
+          : "Traccar disabled";
       process.stdout.write(
         `GhostMode listening on http://${config.host}:${config.port} (${adapterLabel})\n`,
       );
